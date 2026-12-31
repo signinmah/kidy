@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><title>বই যোগ ও বদল</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color:#1d1b3a;font:500 17px/1.5 'Baloo Da 2','Noto Sans Bengali',sans-serif}
+header{background:#7fd6ea;padding:16px 0}.w{max-width:760px;margin:auto;padding:0 16px}h1,h2,p{margin:0;line-height:1.25}h1{font-size:30px}h2{font-size:23px;margin:26px 0 8px}
+button,input{font:inherit;color:inherit}button{border:0;border-radius:14px;min-height:44px;padding:6px 16px;background:#e2f6fb;font-weight:700;cursor:pointer}.go{background:#d81b56;color:#fff}
+:focus-visible{outline:3px solid #1d1b3a;outline-offset:2px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px}form .f{grid-column:1/-1}label{display:grid;font-weight:700}input{border:2px solid #b9c3d2;border-radius:12px;min-height:46px;padding:4px 12px;background:#fff;width:100%;font-weight:500}input[type=color]{padding:4px}
+.r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #d5dbe5;padding:8px 0}.r span{flex:1 1 160px}.r i{width:14px;height:34px;border-radius:4px;flex:none}
+#msg{background:#1d1b3a;color:#fff;border-radius:14px;padding:10px 14px;margin-top:12px}small{color:#54526f}ol{padding-inline-start:22px}
+</style></head><body><header><div class="w"><h1>বই যোগ ও বদল</h1><p>এখানে বদলালে সাইট নিজে বদলায় না। নিচের তিন ধাপ শেষ করলে বদলাবে।</p></div></header>
+<main class="w"><p id="msg" role="status" hidden></p>
+<h2 id="ft">নতুন বই</h2>
+<form id="fm"><label>ক্লাস<input id="class" required list="cl" autocomplete="off"></label><label>সাবজেক্ট<input id="subject" required list="sl" autocomplete="off"></label><datalist id="cl"></datalist><datalist id="sl"></datalist>
+<label>বইয়ের নাম<input id="name" required></label><label>ইংরেজি নাম<input id="name_en"></label>
+<label class="f">বাংলা ভার্সনের লিংক<input id="b1" inputmode="url" placeholder="https://"></label><label class="f">বাংলা ভার্সনের ২ নম্বর লিংক (ঐচ্ছিক)<input id="b2" inputmode="url" placeholder="https://"></label>
+<label class="f">ইংলিশ ভার্সনের লিংক<input id="e1" inputmode="url" placeholder="https://"></label><label class="f">ইংলিশ ভার্সনের ২ নম্বর লিংক (ঐচ্ছিক)<input id="e2" inputmode="url" placeholder="https://"></label>
+<label>মলাটের রং<input id="color" type="color" value="#1f66b5"></label><div class="f"><button class="go" id="sv">যোগ করুন</button> <button type="button" id="cn" hidden>বাদ দিন</button></div></form>
+<small>Google Drive-এর লিংক সাইটের ভেতরেই খোলে। অন্য লিংক আলাদা ট্যাবে খোলে।</small>
+<h2>সাইটে তুলুন</h2><ol><li>তালিকা কপি করুন। <button id="cp">কপি</button> <button id="dl">ফাইল ডাউনলোড</button></li><li><a id="gh" target="_blank" rel="noopener">GitHub-এ books.json খুলুন</a>। পুরোনো সব লেখা মুছে কপি করা লেখা বসান।</li><li>"Commit changes" চাপুন। কয়েক মিনিট পর সাইটে দেখা যাবে।</li></ol>
+<p><button id="rs">সাইটে যা আছে তাতে ফিরে যান</button></p>
+<h2>সব বই</h2><div id="ls"></div></main>
+<script src="config.js"></script>
+<script>{
+const $=i=>document.getElementById(i),K='kid-draft';let J=null,live='',ed=-1;
+$('gh').href=`https://github.com/${SITE.books}`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),say=m=>{$('msg').textContent=m;$('msg').hidden=false;$('msg').scrollIntoView({block:'nearest'})};
+const out=()=>{const{books,...h}=J;return'{\n'+Object.entries(h).map(([k,v])=>JSON.stringify(k)+':'+JSON.stringify(v)+',\n').join('')+'"books":[\n'+books.map(b=>JSON.stringify(b)).join(',\n')+'\n]}\n'};
+const keep=()=>{try{localStorage.setItem(K,out())}catch{}};
+const digits=s=>s.trim().replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+function draw(){const u=a=>[...new Set(a)].map(x=>`<option value="${esc(x)}">`).join('');$('cl').innerHTML=u(J.books.map(b=>b.class));$('sl').innerHTML=u(J.books.map(b=>b.subject));
+$('ls').innerHTML=J.books.map((b,i)=>`<div class="r"><i style="background:${/^#[0-9a-f]{6}$/i.test(b.color)?b.color:'#1f66b5'}"></i><span>ক্লাস ${esc(b.class)} · ${esc(b.name)}<br><small>${esc(b.subject)}</small></span><button data-e="${i}">বদলান</button><button data-d="${i}">মুছুন</button></div>`).join('')}
+function reset(){ed=-1;$('fm').reset();$('ft').textContent='নতুন বই';$('sv').textContent='যোগ করুন';$('cn').hidden=true}
+$('cn').onclick=reset;
+$('fm').onsubmit=e=>{e.preventDefault();const g=i=>$(i).value.trim(),l=(a,b)=>[g(a),g(b)].filter(Boolean),bn=l('b1','b2'),en=l('e1','e2');
+if(![...bn,...en].length)return say('অন্তত একটা লিংক দিন।');if([...bn,...en].some(x=>!/^https?:\/\/\S+$/.test(x)))return say('লিংক https:// দিয়ে শুরু হতে হবে, মাঝে ফাঁকা থাকবে না।');
+const c=digits(g('class')),o=ed>=0?J.books[ed]:{},same=J.books.find(b=>b.subject===g('subject'));const b={...o,class:/^\d+$/.test(c)?+c:c,subject:g('subject'),subject_en:same?.subject_en||(o.subject===g('subject')?o.subject_en:'')||g('subject'),color:g('color'),name:g('name'),name_en:g('name_en')||g('name'),bn:bn.length?bn:en,en:en.length?en:bn};
+if(ed>=0)J.books[ed]=b;else{let i=J.books.findLastIndex(x=>x.class===b.class);J.books.splice(i<0?J.books.length:i+1,0,b)}
+say(ed>=0?'বদলেছে। এবার "সাইটে তুলুন" অংশের ধাপগুলো করুন।':'যোগ হয়েছে। এবার "সাইটে তুলুন" অংশের ধাপগুলো করুন।');keep();reset();draw()};
+$('ls').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d){const[x]=J.books.splice(+b.dataset.d,1);reset();keep();draw();return say(`"${x.name}" তালিকা থেকে বাদ গেছে।`)}
+ed=+b.dataset.e;const x=J.books[ed];for(const k of['class','subject','name','name_en','color'])$(k).value=x[k]??'';$('b1').value=x.bn?.[0]||'';$('b2').value=x.bn?.[1]||'';$('e1').value=x.en?.[0]||'';$('e2').value=x.en?.[1]||'';$('ft').textContent='বই বদলান';$('sv').textContent='সেভ করুন';$('cn').hidden=false;$('ft').scrollIntoView()};
+$('cp').onclick=()=>navigator.clipboard.writeText(out()).then(()=>say('কপি হয়েছে।'),()=>say('কপি হলো না। ফাইল ডাউনলোড করুন।'));
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out()],{type:'application/json'}));a.download='books.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('rs').onclick=()=>{J=JSON.parse(live);try{localStorage.removeItem(K)}catch{}reset();draw();say('সাইটের তালিকায় ফিরেছে।')};
+fetch('books.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{live=t;let d=null;try{d=JSON.parse(localStorage.getItem(K))}catch{}J=d?.books?d:JSON.parse(t);draw();if(d?.books)say('আগের অসমাপ্ত বদল ফিরিয়ে আনা হয়েছে।')}).catch(()=>say('বইয়ের তালিকা আনা গেল না। পাতাটা আবার খুলুন।'));
+}</script></body></html>

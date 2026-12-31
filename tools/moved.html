@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><title>ঠিকানা বদলেছে</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;padding:20px;background:#7fd6ea;color:#1d1b3a;font:600 20px/1.5 'Noto Sans Bengali',sans-serif}a{display:inline-block;background:#d81b56;color:#fff;border-radius:16px;padding:12px 26px;text-decoration:none;margin-top:14px}</style></head>
+<body><p>আমাদের নতুন ঠিকানা হয়েছে।<br>তোমার তারা আর স্টিকারও সঙ্গে যাবে।</p><p><a id="go">নতুন ঠিকানায় চলো</a></p>
+<script>
+const NEW="https://example.bd/";   /* নতুন ঠিকানা, শেষে / থাকবে */
+let c='';try{const o={};for(const k of Object.keys(localStorage))if(/^(kid-(p|lang|cls|ver)|mm-[\w-]+)$/.test(k))o[k]=localStorage.getItem(k);if(o['kid-p']||Object.keys(o).some(k=>k.startsWith('mm-')))c='#p='+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}catch(e){}
+document.getElementById('go').href=NEW+c;
+</script></body></html>

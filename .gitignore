@@ -1,0 +1,7 @@
+.env*
+.dev.vars
+*.csv
+*.xlsx
+*.xls
+private/
+node_modules/
